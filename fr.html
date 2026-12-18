@@ -277,6 +277,11 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 .sk-panel[hidden]{display:none}
 .sk-panel #sk-build .pv-grid{margin-top:0}
 .dirs-how{margin:0 0 14px;max-width:90ch;color:var(--dim)}
+.sk-map{position:relative;height:min(46vh,420px);min-height:260px;margin:0 0 16px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:radial-gradient(ellipse at center,rgba(25,240,255,.06),transparent 70%)}
+.sk-map .nm{width:100%;height:100%;display:block}
+.sk-map [data-n]{cursor:pointer}.sk-map .nm-lb text{font-size:10px}
+.sk-map .sk-full{position:absolute;right:10px;top:10px;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--c,#19f0ff);border-radius:999px;background:rgba(5,8,14,.72);color:var(--bone);cursor:pointer}
+@media (max-width:600px){.sk-map{height:auto;aspect-ratio:1/1;min-height:0}}
 .dirs-how b{color:var(--bone);font-weight:500}
 .dirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .dir{border:1px solid var(--line);border-top:3px solid var(--c);background:var(--panel);border-radius:4px 22px 4px 22px;padding:14px 16px;display:grid;gap:8px;align-content:start;box-shadow:0 0 30px #b026ff10 inset}
@@ -698,6 +703,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 </div>
 <section class="sk-panel" id="p-dirs" role="tabpanel" aria-labelledby="t-dirs">
   <p class="dirs-how"><b>Un dossier, c’est quoi :</b> chaque skill vit dans un dossier racine du dépôt. Sur la carte, chaque dossier est une branche colorée partant du hub GHOST, et chaque point de cette branche est un skill. On installe dossier par dossier : ceci te dit <b>quoi installer et quoi sauter</b>. Touche un skill ci-dessous pour le voir sur la carte ; touche une couleur de la légende pour masquer ou afficher sa branche.</p>
+  <div class="sk-map" id="sk-map" role="group" aria-label="Carte neuronale des dossiers Ghostskills : touche un nœud pour l’ouvrir sur la carte complète"><div class="sk-svg"></div><button type="button" class="sk-full">Carte complète →</button></div>
   <div class="dirs" id="dirs"></div>
 </section>
 <section class="sk-panel" id="p-build" role="tabpanel" aria-labelledby="t-build" hidden><div id="sk-build"></div></section>
@@ -1012,7 +1018,7 @@ var gl=document.querySelector('.glass'),scr=document.querySelector('.screen'),op
 function openW(w,from){
   if(openWin)closeW(true);
   backTo=from||document.activeElement;openWin=w;winOn=true;
-  if(w===winSk){document.getElementById('sk-build').innerHTML=pvGrid(SK);skOpen=true;tab('dirs')}
+  if(w===winSk){document.getElementById('sk-build').innerHTML=pvGrid(SK);skOpen=true;tab('dirs');requestAnimationFrame(function(){window.skMap&&skMap()})}
   else w.querySelector('.win-body').scrollTop=0;
   w.inert=false;w.classList.remove('closing');w.classList.add('open');gl.classList.add('win-open');scr.inert=true;
   w.querySelector('.x').focus({preventScroll:true});
@@ -1347,6 +1353,14 @@ A.mapFocus=id=>{sel=id;if(svg&&g)focus(id)};
 var nmEl=document.getElementById('s-map');
 window.nmPaint=function(){if(!nmEl)return;nmData();clearInterval(nmEl._fire);var st=nmEl.querySelector('#mp-stage');if(st)clearInterval(st._fire);App.screens.map(nmEl)};
 nmPaint();
+// mini neural map in the Ghostskills toolbox (Node folders tab): same graph, tap a node to jump to it on the full map
+window.skMap=function(){var el=document.getElementById('sk-map');if(!el||!App.mapGraph||!App.mapSvg)return;
+  var g=App.mapGraph((el.clientHeight/Math.max(1,el.clientWidth))||.6),box=el.querySelector('.sk-svg');
+  box.innerHTML=App.mapSvg(g);var svg=box.querySelector('svg');if(!svg)return;svg.removeAttribute('tabindex');try{var bb=svg.getBBox(),p=24;if(bb.width)svg.setAttribute('viewBox',[bb.x-p,bb.y-p,bb.width+2*p,bb.height+2*p].join(' '))}catch(x){}
+  if(App.mapFire)App.mapFire(el,svg)};
+document.addEventListener('click',function(e){var m=e.target.closest('#sk-map');if(!m)return;
+  var c=e.target.closest('[data-n]'),id=c?c.dataset.n:null;closeW(true);
+  nmEl.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});if(id&&App.mapFocus)App.mapFocus(id)});
 document.addEventListener('click',function(e){var b=e.target.closest('#s-map [data-copy]');if(!b)return;
   try{navigator.clipboard.writeText(b.dataset.copy);var t=b.textContent;b.textContent='copié';setTimeout(function(){b.textContent=t},1200)}catch(x){}});
 
