@@ -1018,7 +1018,7 @@ var gl=document.querySelector('.glass'),scr=document.querySelector('.screen'),op
 function openW(w,from){
   if(openWin)closeW(true);
   backTo=from||document.activeElement;openWin=w;winOn=true;
-  if(w===winSk){document.getElementById('sk-build').innerHTML=pvGrid(SK);skOpen=true;tab('dirs');requestAnimationFrame(function(){window.skMap&&skMap()})}
+  if(w===winSk){document.getElementById('sk-build').innerHTML=pvGrid(SK);skOpen=true;tab('dirs');setTimeout(function(){window.skMap&&skMap()},30)}
   else w.querySelector('.win-body').scrollTop=0;
   w.inert=false;w.classList.remove('closing');w.classList.add('open');gl.classList.add('win-open');scr.inert=true;
   w.querySelector('.x').focus({preventScroll:true});
